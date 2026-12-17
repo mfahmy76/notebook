@@ -11,27 +11,55 @@
 <link rel="apple-touch-icon" id="touchicon" href="">
 <title>Fold Notebook</title>
 <style>
-:root{--ui:#1f1915;--ui2:#2d251f;--uiText:#f4ece0;--accent:#e0a458;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--cover:#5b2f1f}
+:root{--ui:#1f1915;--ui2:#2d251f;--uiText:#f4ece0;--accent:#e0a458;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--cover:#5b2f1f;--paper:#f8f8f6;--hand:"Bradley Hand","Noteworthy","Marker Felt","Chalkboard SE",cursive}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#120d0a;color:var(--uiText);font-family:-apple-system,system-ui,"SF Pro Text",Helvetica,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#app{position:fixed;inset:0;perspective:2200px;height:100dvh}
+#app{position:fixed;left:0;right:0;top:0;height:var(--vh,100dvh);perspective:2200px}
 
 /* ===== notebook ===== */
-#nb{position:absolute;inset:0;display:flex;flex-direction:column;background:#cfc7b8}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:2px;background:var(--ui);padding:6px 8px}
-#top{padding-top:calc(var(--st) + 6px)}
-#bot{padding-bottom:calc(var(--sb) + 6px);border-top:1px solid #0006}
-.btn{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;color:#d9cdbd}
-.btn:active{background:#ffffff18}
+#nb{position:absolute;inset:0;z-index:0;display:flex;flex-direction:row;background:var(--paper)}
+#scroller{position:relative;flex:1;min-width:0;overflow:hidden;padding:0;display:flex;align-items:flex-start;justify-content:center;touch-action:none;background-color:var(--paper)}
+#page{position:relative;flex:none;background:var(--paper);touch-action:none;perspective:2600px}
+#rail{flex:none;width:54px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:calc(var(--st) + 10px) 0 calc(var(--sb) + 10px);overflow-y:auto;scrollbar-width:none;background:var(--paper);z-index:60}
+#rail::-webkit-scrollbar{display:none}
+.rg{display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid #d9d9d4;border-radius:22px;padding:2px;box-shadow:0 1px 4px #0002;flex:none}
+.btn{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;flex:none;color:#161616}
+.btn:active{background:#0000000f}
 .btn.on{background:var(--accent);color:#1f1915}
 .btn[disabled]{opacity:.28}
-#plabel{font-size:14px;min-width:84px;text-align:center;font-variant-numeric:tabular-nums;color:#e9dfd0}
-.grp{display:flex;align-items:center}
-.sp{flex:1}
-#scroller{flex:1;min-height:0;overflow:hidden;padding:8px;display:flex;align-items:center;justify-content:center;touch-action:none}
-#page{position:relative;flex:none;background:#fffdf7;box-shadow:0 2px 14px #0004;touch-action:none;perspective:2600px}
+#plabel{font-size:10.5px;width:44px;text-align:center;font-variant-numeric:tabular-nums;color:#666;line-height:1.1;padding:1px 0}
+#dot{border:2px solid #cfcfca!important}
+.pill.on{background:var(--accent);color:#1f1915}
+.sheet label.pill{display:inline-block;font-size:14px;color:inherit;margin:0}
+.hand .block textarea{font-family:var(--hand);color:#243b63}
+.block textarea{border-left-color:#9db3d6;background:rgba(120,150,200,.08)}
+.imgf{display:none;position:absolute;border:3px dashed #e0a458;touch-action:none;cursor:move}
+body[data-tool=text] .imgf{display:block}
+.idel{position:absolute;top:8px;right:8px;width:72px;height:72px;border-radius:36px;background:#fff;border:3px solid #e0a458;font-size:40px;line-height:1;color:#7a2e22}
+.irs{position:absolute;right:6px;bottom:6px;width:72px;height:72px;border-radius:36px;background:var(--accent);border:3px solid #fff}
+/* index (first page after the cover) */
+#index{position:absolute;inset:0;z-index:40;background:var(--paper);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:calc(var(--st) + 26px) 14px 90px 16px;display:none;color:#111;-webkit-user-select:none}
+#index.on{display:block}
+#ribbon{position:absolute;left:24px;top:0;width:50px;height:62px;background:linear-gradient(#7a3a36,#5b2523);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:0 2px 6px #0004}
+#ixHead{padding-left:56px;display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#ixHead h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-.02em}
+.ixb{width:44px;height:44px;border-radius:22px;background:#fff;border:1px solid #d9d9d4;box-shadow:0 1px 4px #0002;display:grid;place-items:center;color:#111;flex:none}
+.ixr{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid #e3e3df;break-inside:avoid;cursor:pointer}
+.ixr:active{background:#0000000a}
+.ixt{width:48px;height:auto;border-radius:3px;border:1px solid #d6d6d2;flex:none;box-shadow:0 1px 3px #0002}
+.ixm{flex:1;min-width:0}
+.ixTitle{font-family:var(--hand);font-size:25px;color:#34507f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.ixm input{width:100%;font-family:var(--hand);font-size:23px;color:#34507f;border:0;border-bottom:2px solid #9db3d6;background:transparent;outline:none;-webkit-user-select:text;user-select:text}
+.ixs{font-size:13px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ixd{font-size:11.5px;color:#999;margin-top:1px}
+.ixn{font-weight:700;font-size:15px;width:26px;text-align:right;flex:none}
+.ixe{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;color:#888;flex:none}
+#ixBar{position:sticky;bottom:-70px;display:flex;gap:10px;align-items:center;margin-top:18px}
+#ixSearch{flex:1;height:44px;border-radius:22px;border:1px solid #d9d9d4;background:#fff;padding:0 16px;font-size:16px;color:#111;box-shadow:0 1px 4px #0002;outline:none;-webkit-user-select:text;user-select:text}
+@media (min-aspect-ratio:23/20){#ixList{column-count:2;column-gap:34px}#index{padding-left:20px;padding-right:20px}#ixHead{padding-left:70px}}
+/* wide screens (unfolded / landscape): controls move to a rail on the right, paper gets the full height */
 #page canvas{position:absolute;left:0;top:0;width:100%;height:100%}
 #live{touch-action:none}
 body[data-tool=text] #live{pointer-events:none}
@@ -50,8 +78,8 @@ body[data-tool=text] #page{outline:2px dashed #e0a45866}
 #flip{position:absolute;inset:0;z-index:20;transform-origin:left center;transform-style:preserve-3d;pointer-events:none;will-change:transform}
 #flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
 #flip .front .shade{position:absolute;inset:0;background:linear-gradient(90deg,#0000 0%,#0008 100%);opacity:0}
-#flip .back{transform:rotateY(180deg);background:linear-gradient(270deg,#e6dfcd,#fffdf7 55%,#d9d1bd)}
-#flip .back::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 55px,#a8bbd633 55px 56px)}
+#flip .back{transform:rotateY(180deg);background:linear-gradient(270deg,#e4e4df,#f8f8f6 55%,#dcdcd7)}
+#flip .back::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 55px,#d6d6d266 55px 56px)}
 #under{position:absolute;inset:0;z-index:10;pointer-events:none;background:linear-gradient(90deg,#000a,#0000 70%);opacity:0}
 #lstat{position:absolute;left:0;top:0;bottom:0;width:50%;z-index:15;pointer-events:none;overflow:hidden}
 #flip .back.has{background:none}#flip .back.has::after{display:none}
@@ -110,19 +138,6 @@ input[type=range]{width:100%}
 <div id="app">
   <!-- NOTEBOOK -->
   <div id="nb">
-    <div class="bar" id="top">
-      <button class="btn" id="bClose" title="Close notebook"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg></button>
-      <div class="grp">
-        <button class="btn" id="bPrev"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <div id="plabel">1/1</div>
-        <button class="btn" id="bNext"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-        <button class="btn" id="bAdd"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-      </div>
-      <div class="sp"></div>
-      <button class="btn" id="bFocus" title="Focus on one page"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-      <button class="btn" id="bExport"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/></svg></button>
-      <button class="btn" id="bSet"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
-    </div>
     <div id="scroller">
       <div id="page">
         <canvas id="paper"></canvas>
@@ -130,16 +145,34 @@ input[type=range]{width:100%}
         <canvas id="live"></canvas>
         <div id="blocks"></div>
       </div>
+      <div id="index">
+        <div id="ribbon"></div>
+        <div id="ixHead"><h1>All Notes</h1><button class="ixb" id="ixSort" title="Sort"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button></div>
+        <div id="ixList"></div>
+        <div id="ixBar"><input id="ixSearch" type="search" placeholder="Search" dir="auto"><button class="ixb" id="ixNew" title="New page"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      </div>
     </div>
-    <div class="bar" id="bot">
-      <button class="btn on" data-tool="pen" title="Pen"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button>
-      <button class="btn" data-tool="hl" title="Highlighter"><svg class="i" viewBox="0 0 24 24"><path d="M9 14l6-6 3 3-6 6H9z"/><path d="M4 21h9M9 14l-1 3"/></svg></button>
-      <button class="btn" data-tool="eraser" title="Eraser"><svg class="i" viewBox="0 0 24 24"><path d="M8 19l-4-4 9-9 6 6-6 7z"/><path d="M12 19h8"/></svg></button>
-      <button class="btn" data-tool="text" title="Handwriting to text"><svg class="i" viewBox="0 0 24 24"><path d="M5 7V4h14v3M12 4v16M9 20h6"/></svg></button>
-      <button class="btn" id="bStyle" title="Color and size"><span id="dot" style="width:24px;height:24px;border-radius:50%;background:#14110f;border:2px solid #fff"></span></button>
-      <button class="btn" id="bUndo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
-      <button class="btn" id="bRedo"><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
-      <button class="btn" id="bMic" title="Voice note"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+    <div id="rail">
+      <div class="rg"><button class="btn" id="bIndex" title="Index"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10v18l-5-4-5 4z"/></svg></button></div>
+      <div class="rg">
+        <button class="btn on" data-tool="pen" title="Pen"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button>
+        <button class="btn" data-tool="hl" title="Highlighter"><svg class="i" viewBox="0 0 24 24"><path d="M9 14l6-6 3 3-6 6H9z"/><path d="M4 21h9M9 14l-1 3"/></svg></button>
+        <button class="btn" data-tool="eraser" title="Eraser"><svg class="i" viewBox="0 0 24 24"><path d="M8 19l-4-4 9-9 6 6-6 7z"/><path d="M12 19h8"/></svg></button>
+        <button class="btn" data-tool="text" title="Handwriting to text, move photos"><svg class="i" viewBox="0 0 24 24"><path d="M5 7V4h14v3M12 4v16M9 20h6"/></svg></button>
+      </div>
+      <div class="rg"><button class="btn" id="bStyle" title="Color and size"><span id="dot" style="width:24px;height:24px;border-radius:50%;background:#14110f;display:block"></span></button></div>
+      <div class="rg">
+        <button class="btn" id="bUndo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+        <button class="btn" id="bRedo"><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+      </div>
+      <div class="rg">
+        <button class="btn" id="bPrev"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div id="plabel">1/1</div>
+        <button class="btn" id="bNext"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="rg"><button class="btn" id="bAttach" title="Add a photo"><svg class="i" viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg></button></div>
+      <div class="rg"><button class="btn" id="bMic" title="Voice note"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button></div>
+      <div class="rg"><button class="btn" id="bMore" title="More"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button></div>
     </div>
   </div>
 
@@ -160,6 +193,26 @@ input[type=range]{width:100%}
 <div id="veil"></div>
 
 <!-- STYLE SHEET -->
+<div class="sheet" id="sMore">
+  <h3>More <button class="pill" data-close>Done</button></h3>
+  <div class="row" style="flex-direction:column">
+    <button class="pill" id="bAdd">Add a new page</button>
+    <button class="pill" id="bFocus">Focus on one page</button>
+    <button class="pill" id="bExport">Export for ChatGPT</button>
+    <button class="pill" id="bSet">Settings</button>
+    <button class="pill" id="bClose">Close the notebook (back to cover)</button>
+  </div>
+</div>
+<div class="sheet" id="sAttach">
+  <h3>Add a photo <button class="pill" data-close>Done</button></h3>
+  <div class="row">
+    <label class="pill pri" for="aCam">Take a photo</label>
+    <label class="pill" for="aLib">Choose from Photos</label>
+  </div>
+  <input type="file" id="aCam" accept="image/*" capture="environment" style="display:none">
+  <input type="file" id="aLib" accept="image/*" multiple style="display:none">
+  <div class="note">The photo goes on the page you wrote on last. Tap the T tool to move it with the Pencil, resize it with the orange corner, or remove it with the ✕. You can write and draw on top of it.</div>
+</div>
 <div class="sheet" id="sStyle">
   <h3>Color and size <button class="pill" data-close>Done</button></h3>
   <div class="row" id="swatches"></div>
@@ -179,8 +232,9 @@ input[type=range]{width:100%}
     <span id="vTime" class="note" style="font-size:15px"></span>
   </div>
   <div class="chk"><input type="checkbox" id="vLive"><label for="vLive" style="margin:0;color:inherit;font-size:15px">Live transcript while recording (experimental)</label></div>
-  <select id="vLang"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="en-ZA">English (South Africa)</option><option value="ar-EG">العربية (مصر)</option></select>
-  <div class="note">Live transcript can make the iPhone record silence on some versions. If that happens, leave it off: the audio file is included in the export either way.</div>
+  <select id="vLang"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="en-ZA">English (South Africa)</option><option value="ar-EG">العربية (مصر)</option><option value="ar-SA">العربية (السعودية)</option><option value="ar-AE">العربية (الإمارات)</option></select>
+  <div class="note" id="vStat" dir="auto" style="min-height:20px"></div>
+  <div class="note">Live transcript is an iPhone feature that often does not work inside Home Screen apps, and it can make the recording silent. For the most accurate Arabic or English text: record normally, then either dictate into the transcript box with the keyboard microphone, or export the audio and give the file to ChatGPT, which transcribes Arabic well.</div>
   <div id="vlist"></div>
 </div>
 
@@ -230,6 +284,9 @@ input[type=range]{width:100%}
   <select id="sPaper"><option value="lined">Lined</option><option value="grid">Grid</option><option value="dots">Dots</option><option value="plain">Plain</option></select>
   <div class="chk"><input type="checkbox" id="sFinger"><label for="sFinger" style="margin:0;color:inherit;font-size:15px">Let my finger draw too (only if the Pencil is not detected)</label></div>
   <div class="note">By default only the Apple Pencil writes and draws. A finger swipe left/right turns pages, and a swipe down closes the notebook.</div>
+  <label>Typed / transcribed text style</label>
+  <select id="sHand"><option value="1">Handwriting font</option><option value="0">Plain</option></select>
+  <div class="note">Write in a text box (T tool) with the Pencil: iOS turns your handwriting into text on the spot, and it is shown in a handwriting font.</div>
   <label>Typed / transcribed text size</label>
   <select id="sTxt"><option value="30">Small</option><option value="38">Medium</option><option value="48">Large</option><option value="60">Extra large</option></select>
 
@@ -253,9 +310,10 @@ const COVERS=['#5b2f1f','#1f3a5f','#24402f','#3b1f3f','#2b2b2e','#7a1f2b'];
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let lastType='',flipping=false;document.addEventListener('pointerdown',e=>{lastType=e.pointerType},true);
-const newPage=()=>({id:uid(),strokes:[],blocks:[],audio:[]});
+const newPage=()=>({id:uid(),t:Date.now(),m:Date.now(),strokes:[],blocks:[],audio:[],images:[]});
+const touch=pg=>{if(pg)pg.m=Date.now()};
 
-let S={title:'My Notebook',owner:'',cover:COVERS[0],paper:'lined',coverWhen:'folded',fold:'auto',touch:'auto',penSeen:false,rF:null,rU:null,textSize:38,tool:'pen',color:COLORS[0],width:5,cur:0,v:3,focus:false,hinted:false,eraseMode:'point',fingerDraw:false,live:false,lang:'en-US'};
+let S={title:'My Notebook',owner:'',cover:COVERS[0],paper:'lined',coverWhen:'folded',fold:'auto',touch:'auto',penSeen:false,rF:null,rU:null,textSize:38,tool:'pen',color:COLORS[0],width:5,cur:0,v:3,focus:false,hand:true,ixSort:'page',hinted:false,eraseMode:'point',fingerDraw:false,live:false,lang:'en-US'};
 let NB={pages:[newPage()]};
 
 /* ---------- storage ---------- */
@@ -283,18 +341,20 @@ const nView=()=>(!S.focus&&innerWidth/innerHeight>1.15)?2:1;
 const base=()=>NV===2?S.cur-(S.cur%2):S.cur;
 const viewPages=()=>{const b=base(),r=[];for(let i=0;i<NV;i++)if(NB.pages[b+i])r.push(NB.pages[b+i]);return r};
 const cp=()=>{const v=viewPages();return(lastPg&&v.includes(lastPg))?lastPg:v[0]};
-const hasContent=pg=>!!(pg&&(pg.strokes.length||pg.blocks.length||(pg.audio&&pg.audio.length)));
+const hasContent=pg=>!!(pg&&(pg.strokes.length||pg.blocks.length||(pg.audio&&pg.audio.length)||(pg.images&&pg.images.length)));
 const paneOf=pg=>Math.max(0,NB.pages.indexOf(pg)-base());
 const hist={};const H=pg=>hist[pg.id]||(hist[pg.id]={u:[],r:[]});
 
+function setVH(){const v=Math.max(innerHeight,(window.visualViewport&&visualViewport.height)||0,document.documentElement.clientHeight||0);document.documentElement.style.setProperty('--vh',v+'px')}
 function layout(){
+  setVH();
   NV=nView();VW=PW*NV;VH=PH;
   if(NV===2&&NB.pages.length%2)NB.pages.push(newPage());
   if(S.cur>=NB.pages.length)S.cur=NB.pages.length-1;
-  const aw=Math.max(scroller.clientWidth-16,100),ah=Math.max(scroller.clientHeight-16,100);
+  const aw=Math.max(scroller.clientWidth,100),ah=Math.max(scroller.clientHeight,100);
   s=S.focus?aw/PW:Math.min(aw/VW,ah/VH);
   pageEl.style.width=VW*s+'px';pageEl.style.height=VH*s+'px';
-  scroller.style.alignItems=(VH*s>ah+1)?'flex-start':'center';
+  if(S.paper==='lined'&&!S.focus){const L=56*s;scroller.style.backgroundImage=`linear-gradient(#d6d6d2 ${Math.max(1,1.3*s)}px,transparent 0)`;scroller.style.backgroundSize=`100% ${L}px`;scroller.style.backgroundPosition=`0 ${(150*s)%L}px`}else scroller.style.backgroundImage='none';
   const dpr=Math.min(devicePixelRatio||1,3),pxW=Math.round(Math.min(VW*s*dpr,2400));
   K=pxW/VW;
   for(const c of [paper,ink,live]){c.width=pxW;c.height=Math.round(VH*K)}
@@ -302,17 +362,50 @@ function layout(){
   drawPaper();redrawInk();renderBlocks();updNav();
 }
 function drawPaper(){
-  const c=pctx,k=K;c.fillStyle='#fffdf7';c.fillRect(0,0,paper.width,paper.height);
-  for(let i=0;i<NV;i++){c.save();c.translate(i*PW*k,0);c.beginPath();c.rect(0,0,PW*k,PH*k);c.clip();drawPaperOn(c,k,PW*k,PH*k);c.restore()}
+  const c=pctx,k=K;c.fillStyle='#f8f8f6';c.fillRect(0,0,paper.width,paper.height);
+  for(let i=0;i<NV;i++){c.save();c.translate(i*PW*k,0);c.beginPath();c.rect(0,0,PW*k,PH*k);c.clip();drawPaperOn(c,k,PW*k,PH*k);const pgI=NB.pages[base()+i];for(const im of (pgI&&pgI.images)||[]){const e=getImg(im.id);if(e)c.drawImage(e,im.x*k,im.y*k,im.w*k,im.h*k)}c.restore()}
   if(NV===2){const g=c.createLinearGradient((PW-120)*k,0,(PW+120)*k,0);g.addColorStop(0,'#0000');g.addColorStop(.5,'#0000003a');g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect((PW-120)*k,0,240*k,PH*k);c.fillStyle='#00000020';c.fillRect(PW*k-k,0,2*k,PH*k)}
 }
 function drawPaperOn(c,k,w,h){
-  c.fillStyle='#fffdf7';c.fillRect(0,0,w,h);
+  c.fillStyle='#f8f8f6';c.fillRect(0,0,w,h);
   const p=S.paper;if(p==='plain')return;
-  c.lineWidth=Math.max(1,1.4*k);c.strokeStyle='#c8d5e6';
-  if(p==='lined'){for(let y=150;y<PH-20;y+=56){c.beginPath();c.moveTo(0,y*k);c.lineTo(PW*k,y*k);c.stroke()}c.strokeStyle='#eab5b5';c.beginPath();c.moveTo(110*k,0);c.lineTo(110*k,PH*k);c.stroke()}
-  else if(p==='grid'){c.strokeStyle='#d6dfeb';for(let y=40;y<PH;y+=40){c.beginPath();c.moveTo(0,y*k);c.lineTo(PW*k,y*k);c.stroke()}for(let x=40;x<PW;x+=40){c.beginPath();c.moveTo(x*k,0);c.lineTo(x*k,PH*k);c.stroke()}}
-  else if(p==='dots'){c.fillStyle='#b9c4d4';for(let y=40;y<PH;y+=40)for(let x=40;x<PW;x+=40){c.beginPath();c.arc(x*k,y*k,2.2*k,0,7);c.fill()}}
+  c.lineWidth=Math.max(1,1.3*k);c.strokeStyle='#d6d6d2';
+  if(p==='lined'){for(let y=150;y<PH-20;y+=56){c.beginPath();c.moveTo(0,y*k);c.lineTo(PW*k,y*k);c.stroke()}}
+  else if(p==='grid'){c.strokeStyle='#e0e0dc';for(let y=40;y<PH;y+=40){c.beginPath();c.moveTo(0,y*k);c.lineTo(PW*k,y*k);c.stroke()}for(let x=40;x<PW;x+=40){c.beginPath();c.moveTo(x*k,0);c.lineTo(x*k,PH*k);c.stroke()}}
+  else if(p==='dots'){c.fillStyle='#c4c4c0';for(let y=40;y<PH;y+=40)for(let x=40;x<PW;x+=40){c.beginPath();c.arc(x*k,y*k,2.2*k,0,7);c.fill()}}
+}
+
+/* ---------- photos ---------- */
+const imgCache=new Map(),imgLoading=new Set();let rafP=0;
+const drawPaperSoon=()=>{if(!rafP)rafP=requestAnimationFrame(()=>{rafP=0;drawPaper()})};
+function loadImg(id){return new Promise(async res=>{if(imgCache.has(id))return res(imgCache.get(id));let blob=null;try{blob=await DB.get('audio',id)}catch(_){}
+  if(!blob)return res(null);const u=URL.createObjectURL(blob),i=new Image();i.onload=()=>{imgCache.set(id,i);res(i)};i.onerror=()=>res(null);i.src=u})}
+function getImg(id){const e=imgCache.get(id);if(e)return e;if(!imgLoading.has(id)){imgLoading.add(id);loadImg(id).then(()=>{imgLoading.delete(id);drawPaperSoon()})}return null}
+async function ensureImgs(pages){for(const pg of pages)for(const im of (pg.images||[]))await loadImg(im.id)}
+async function addPhoto(file){
+  const url=URL.createObjectURL(file);
+  const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const sc=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(im.naturalWidth*sc));c.height=Math.max(1,Math.round(im.naturalHeight*sc));c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  const blob=await toBlob(c,'image/jpeg',.85),id=uid();await DB.set('audio',id,blob);imgCache.set(id,c);
+  const pg=cp(),w=Math.min(640,PW-120),hh=w*c.height/c.width,n=(pg.images||(pg.images=[])).length;
+  pg.images.push({id,x:(PW-w)/2,y:Math.min(200+n*40,PH-hh-40),w,h:hh});touch(pg);save();drawPaper();renderBlocks();
+}
+async function addPhotos(files){closeSheets();hideIndex();let n=0;for(const f of files){try{await addPhoto(f);n++}catch(e){toast('Could not read that photo')}}if(n){setTool('text');toast(n+' photo'+(n>1?'s':'')+' added. Drag to move, orange corner to resize',3200)}}
+$('#bAttach').onclick=()=>openSheet('sAttach');
+$('#aCam').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)addPhotos(f)};
+$('#aLib').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)addPhotos(f)};
+function mkImgFrame(im,pi,pg){
+  const d=document.createElement('div');d.className='imgf';const ratio=im.h/im.w;
+  const pos=()=>{d.style.left=(pi*PW+im.x)+'px';d.style.top=im.y+'px';d.style.width=im.w+'px';d.style.height=im.h+'px'};pos();
+  d.innerHTML='<button class="idel">✕</button><i class="irs"></i>';blocksEl.appendChild(d);
+  let drag=null;
+  d.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.classList.contains('idel'))return;e.preventDefault();lastPg=pg;drag={rs:e.target.classList.contains('irs'),x:e.clientX,y:e.clientY,ix:im.x,iy:im.y,iw:im.w};try{d.setPointerCapture(e.pointerId)}catch(_){}});
+  d.addEventListener('pointermove',e=>{if(!drag)return;const dx=(e.clientX-drag.x)/s,dy=(e.clientY-drag.y)/s;
+    if(drag.rs){im.w=Math.max(120,Math.min(PW-im.x,drag.iw+dx));im.h=im.w*ratio}else{im.x=Math.max(0,Math.min(PW-im.w,drag.ix+dx));im.y=Math.max(0,Math.min(PH-im.h,drag.iy+dy))}
+    pos();drawPaperSoon()});
+  const up=()=>{if(drag){drag=null;touch(pg);save();drawPaper()}};d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);
+  d.querySelector('.idel').addEventListener('click',()=>{const i=pg.images.indexOf(im);if(i>=0)pg.images.splice(i,1);DB.del('audio',im.id);d.remove();touch(pg);save();drawPaper()});
 }
 
 /* ---------- stroke rendering ---------- */
@@ -334,7 +427,7 @@ function redrawInk(){ictx.clearRect(0,0,ink.width,ink.height);viewPages().forEac
 let rafE=0;const redrawSoon=()=>{if(!rafE)rafE=requestAnimationFrame(()=>{rafE=0;redrawInk()})};
 
 /* ---------- drawing input (Apple Pencil) ---------- */
-let cur=null,erasing=null,penDown=false;
+let cur=null,erasing=null,penDown=false,idxOpen=false;
 function pos(e){const r=live.getBoundingClientRect();return[(e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH]}
 const paneAt=x=>NV===2&&x>=PW?1:0;
 function prs(e){return e.pointerType==='pen'&&e.pressure>0?e.pressure:.5}
@@ -377,13 +470,14 @@ function endPtr(e){
     for(const [pg,items] of by){H(pg).u.push({k:'erase',items});H(pg).r.length=0}
     const bp=new Map();for(const r of erasing.rec){if(!bp.has(r.pg))bp.set(r.pg,[]);bp.get(r.pg).push(r)}
     for(const [pg,recs] of bp){H(pg).u.push({k:'pe',recs});H(pg).r.length=0}
+    for(const q of new Set([...by.keys(),...bp.keys()]))touch(q);
     if(by.size||bp.size){save();updUndo()}
     erasing=null;return}
   if(!cur||cur.id!==e.pointerId)return;
   const st=cur,pg=curPg,pi=curPi;cur=null;
   if(st.t==='pen')inPane(ictx,pi,()=>{ictx.lineCap='round';ictx.strokeStyle=st.c;tail(ictx,st,K)});
   else{lctx.clearRect(0,0,live.width,live.height);live.style.opacity=1;inPane(ictx,pi,()=>drawStroke(ictx,st,K,.38))}
-  pg.strokes.push(st);H(pg).u.push({k:'add',st});H(pg).r.length=0;save();updUndo();
+  pg.strokes.push(st);touch(pg);H(pg).u.push({k:'add',st});H(pg).r.length=0;save();updUndo();
 }
 live.addEventListener('pointerup',endPtr);live.addEventListener('pointercancel',endPtr);
 live.addEventListener('contextmenu',e=>e.preventDefault());
@@ -423,10 +517,10 @@ $('#bUndo').onclick=()=>{const pg=cp(),h=H(pg),a=h.u.pop();if(!a)return;const ss
   if(a.k==='add'){const i=ss.indexOf(a.st);if(i>=0)ss.splice(i,1)}
   else if(a.k==='pe'){for(const r of [...a.recs].reverse())ss.splice(r.i,r.pieces.length,r.old)}
   else{[...a.items].sort((m,q)=>m.i-q.i).forEach(it=>ss.splice(Math.min(it.i,ss.length),0,it.st))}
-  h.r.push(a);redrawInk();save();updUndo()};
+  h.r.push(a);touch(pg);redrawInk();save();updUndo()};
 $('#bRedo').onclick=()=>{const pg=cp(),h=H(pg),a=h.r.pop();if(!a)return;const ss=pg.strokes;
   if(a.k==='add')ss.push(a.st);else if(a.k==='pe'){for(const r of a.recs)ss.splice(r.i,1,...r.pieces)}else a.items.forEach(it=>{const i=ss.indexOf(it.st);if(i>=0)ss.splice(i,1)});
-  h.u.push(a);redrawInk();save();updUndo()};
+  h.u.push(a);touch(pg);redrawInk();save();updUndo()};
 
 /* ---------- text blocks (Scribble converts Pencil handwriting to text here) ---------- */
 function autosize(ta){ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'}
@@ -434,23 +528,23 @@ function mkBlock(b,focus,pi,pg){
   const d=document.createElement('div');d.className='block';d.style.cssText=`left:${pi*PW+b.x}px;top:${b.y}px;width:${b.w}px`;
   d.innerHTML='<div class="bhead"><div class="grip">⠿⠿⠿</div><button class="bdel">✕</button></div><textarea rows="1" dir="auto" spellcheck="false" autocapitalize="sentences" placeholder="Write here with the Pencil…"></textarea>';
   const ta=d.querySelector('textarea');ta.style.fontSize=b.fs+'px';ta.value=b.text;blocksEl.appendChild(d);autosize(ta);
-  ta.addEventListener('input',()=>{b.text=ta.value;autosize(ta);save()});
+  ta.addEventListener('input',()=>{b.text=ta.value;autosize(ta);touch(pg);save()});
   ta.addEventListener('touchstart',e=>{const t=e.touches[0];if(t&&t.touchType&&t.touchType!=='stylus')e.preventDefault()},{passive:false});
   ta.addEventListener('blur',()=>{if(!ta.value.trim())rmBlock(b,d,pg)});
-  d.querySelector('.bdel').addEventListener('click',()=>{if(lastType==='touch')return;rmBlock(b,d,pg)});
+  d.querySelector('.bdel').addEventListener('click',()=>{rmBlock(b,d,pg)});
   const g=d.querySelector('.grip');let drag=null;
-  g.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;e.preventDefault();drag={x:e.clientX,y:e.clientY,bx:b.x,by:b.y};g.setPointerCapture(e.pointerId)});
+  g.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();drag={x:e.clientX,y:e.clientY,bx:b.x,by:b.y};try{g.setPointerCapture(e.pointerId)}catch(_){}});
   g.addEventListener('pointermove',e=>{if(!drag)return;b.x=Math.max(0,Math.min(PW-120,drag.bx+(e.clientX-drag.x)/s));b.y=Math.max(64,Math.min(PH-40,drag.by+(e.clientY-drag.y)/s));d.style.left=(pi*PW+b.x)+'px';d.style.top=b.y+'px'});
   const up=()=>{if(drag){drag=null;save()}};g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
   if(focus)ta.focus();
   return d;
 }
 function rmBlock(b,d,pg){const i=pg.blocks.indexOf(b);if(i>=0)pg.blocks.splice(i,1);d.remove();save()}
-function renderBlocks(){blocksEl.innerHTML='';viewPages().forEach((pg,pi)=>pg.blocks.forEach(b=>mkBlock(b,false,pi,pg)))}
+function renderBlocks(){blocksEl.innerHTML='';viewPages().forEach((pg,pi)=>{pg.blocks.forEach(b=>mkBlock(b,false,pi,pg));(pg.images||[]).forEach(im=>mkImgFrame(im,pi,pg))})}
 function addBlock(pi,x,y,text,focus){
   const pg=NB.pages[base()+pi];if(!pg)return;lastPg=pg;
   x=Math.max(30,Math.min(x,PW-300));y=Math.max(64,Math.min(y,PH-80));
-  const b={id:uid(),x,y,w:Math.min(780,PW-x-30),fs:S.textSize,text:text||''};pg.blocks.push(b);mkBlock(b,focus,pi,pg);save();return b}
+  const b={id:uid(),x,y,w:Math.min(780,PW-x-30),fs:S.textSize,text:text||''};pg.blocks.push(b);touch(pg);mkBlock(b,focus,pi,pg);save();return b}
 blocksEl.addEventListener('pointerdown',e=>{
   if(S.tool!=='text'||e.target!==blocksEl||flipping)return;
   if(!(e.pointerType==='pen'||e.pointerType==='mouse'||(S.fingerDraw&&e.pointerType==='touch')))return;
@@ -459,7 +553,7 @@ blocksEl.addEventListener('pointerdown',e=>{
   addBlock(pi,x-pi*PW-20,y-20,'',true)});
 
 /* ---------- tools & pages ---------- */
-function setTool(t){S.tool=t;document.body.dataset.tool=t;$$('[data-tool]').forEach(b=>{if(b.classList.contains('btn'))b.classList.toggle('on',b.dataset.tool===t)});if(document.activeElement&&document.activeElement.blur&&t!=='text')document.activeElement.blur();save()}
+function setTool(t){hideIndex();S.tool=t;document.body.dataset.tool=t;$$('[data-tool]').forEach(b=>{if(b.classList.contains('btn'))b.classList.toggle('on',b.dataset.tool===t)});if(document.activeElement&&document.activeElement.blur&&t!=='text')document.activeElement.blur();save()}
 $$('.btn[data-tool]').forEach(b=>b.onclick=()=>{if(b.dataset.tool==='eraser'&&S.tool==='eraser'){styleUI();openSheet('sStyle')}else setTool(b.dataset.tool)});
 function updNav(){
   const b=base(),len=NB.pages.length;
@@ -472,12 +566,12 @@ function updNav(){
 function go(i){
   S.cur=Math.max(0,Math.min(NB.pages.length-1,i));cur=null;erasing=null;lastPg=null;
   lctx.clearRect(0,0,live.width,live.height);live.style.opacity=1;scroller.scrollTop=0;
-  if(NV!==nView()||(NV===2&&NB.pages.length%2))layout();else{renderBlocks();redrawInk();updNav()}
+  if(NV!==nView()||(NV===2&&NB.pages.length%2))layout();else{drawPaper();renderBlocks();redrawInk();updNav()}
   save();
 }
-function nextPage(){const b=base();if(b+NV<NB.pages.length)return turn(b+NV);
+function nextPage(){if(idxOpen){hideIndex();return}const b=base();if(b+NV<NB.pages.length)return turn(b+NV);
   if(viewPages().some(hasContent)){while(NB.pages.length<b+2*NV)NB.pages.push(newPage());turn(b+NV)}else bounce()}
-function prevPage(){base()>0?turn(Math.max(0,base()-NV)):bounce()}
+function prevPage(){if(idxOpen){hideIndex();return}base()>0?turn(Math.max(0,base()-NV)):bounce()}
 $('#bPrev').onclick=prevPage;$('#bNext').onclick=nextPage;
 $('#bAdd').onclick=()=>{if(flipping)return;const at=base()+NV;NB.pages.splice(at,0,...Array.from({length:NV},()=>newPage()));turn(at)};
 $('#bFocus').onclick=()=>{if(flipping)return;const pg=cp();S.focus=!S.focus;S.cur=NB.pages.indexOf(pg);lastPg=pg;layout();save()};
@@ -521,7 +615,7 @@ async function turn(t){
 function bounce(){pageEl.animate([{transform:'translateX(0)'},{transform:'translateX(14px)'},{transform:'translateX(0)'}],{duration:260,easing:'ease-out'})}
 /* finger gestures: swipe left/right turns the page(s); swipe down closes the notebook; in focus mode a vertical drag scrolls */
 let sw=null;
-scroller.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||flipping||penDown||S.fingerDraw)return;sw={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),top:scroller.scrollTop,sc:false}});
+scroller.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||flipping||penDown||S.fingerDraw||idxOpen)return;sw={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),top:scroller.scrollTop,sc:false}});
 scroller.addEventListener('pointermove',e=>{
   if(!sw||sw.id!==e.pointerId||!S.focus)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
   if(sw.sc||(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx))){sw.sc=true;scroller.scrollTop=sw.top-dy}});
@@ -542,6 +636,44 @@ $('#cpick').oninput=e=>{S.color=e.target.value;styleUI();save()};
 $('#wrange').oninput=e=>{S.width=+e.target.value;styleUI();save()};
 $('#emPoint').onclick=()=>{S.eraseMode='point';styleUI();save()};$('#emStroke').onclick=()=>{S.eraseMode='stroke';styleUI();save()};
 $('#bStyle').onclick=()=>{styleUI();openSheet('sStyle')};
+
+/* ---------- index ---------- */
+let ixTok=0;
+function pageTitle(pg,i){if(pg.title)return pg.title;const b=[...pg.blocks].sort((a,c)=>a.y-c.y)[0],t=b&&b.text.trim().split('\n')[0];if(t)return t.slice(0,70);if((pg.images||[]).length)return 'Photo';if(pg.strokes.length)return 'Handwriting';return 'Empty page'}
+function pageSnippet(pg){const bl=[...pg.blocks].sort((a,c)=>a.y-c.y).map(b=>b.text.trim()).filter(Boolean);let t=bl.join(' · ');if(!pg.title&&bl.length)t=bl.join(' ').slice(bl[0].split('\n')[0].length).trim();
+  const tags=[];if(pg.strokes.length)tags.push('✍︎');if((pg.images||[]).length)tags.push('📎'+pg.images.length);if((pg.audio||[]).length)tags.push('🎙'+pg.audio.length);return (t.slice(0,90)+' '+tags.join(' ')).trim()}
+const fmtD=t=>new Date(t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+async function renderIndex(){
+  const tok=++ixTok,box=$('#ixList'),q=($('#ixSearch').value||'').trim().toLowerCase();
+  await ensureImgs(NB.pages);if(tok!==ixTok)return;box.innerHTML='';
+  let items=NB.pages.map((pg,i)=>({pg,i,title:pageTitle(pg,i),snip:pageSnippet(pg)}));
+  if(q)items=items.filter(o=>(o.title+' '+o.snip).toLowerCase().includes(q));
+  if(S.ixSort==='recent')items.sort((a,c)=>(c.pg.m||0)-(a.pg.m||0));
+  for(const o of items){
+    const r=document.createElement('div');r.className='ixr';
+    const th=renderPageCanvas(o.pg,110,true);th.className='ixt';r.appendChild(th);
+    const m=document.createElement('div');m.className='ixm';
+    const tt=document.createElement('div');tt.className='ixTitle';tt.dir='auto';tt.textContent=o.title;
+    const sn=document.createElement('div');sn.className='ixs';sn.dir='auto';sn.textContent=o.snip;
+    const dd=document.createElement('div');dd.className='ixd';dd.textContent=fmtD(o.pg.t||o.pg.m||Date.now())+((o.pg.m&&o.pg.t&&o.pg.m-o.pg.t>60000)?'  ·  edited '+fmtD(o.pg.m):'');
+    m.append(tt,sn,dd);r.appendChild(m);
+    const ed=document.createElement('button');ed.className='ixe';ed.title='Rename';ed.innerHTML='<svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>';
+    ed.onclick=ev=>{ev.stopPropagation();const inp=document.createElement('input');inp.type='text';inp.dir='auto';inp.value=o.pg.title||o.title;tt.replaceWith(inp);inp.focus();inp.select();
+      const done=()=>{const v=inp.value.trim();o.pg.title=(v&&v!==pageTitle({...o.pg,title:''},o.i))?v:undefined;save();renderIndex()};inp.onblur=done;inp.onkeydown=k=>{if(k.key==='Enter')inp.blur()};inp.onclick=k=>k.stopPropagation()};
+    r.appendChild(ed);
+    const n=document.createElement('div');n.className='ixn';n.textContent=o.i+1;r.appendChild(n);
+    r.onclick=()=>openPage(o.i);box.appendChild(r)}
+  if(!items.length)box.innerHTML='<div class="ixs" style="padding:20px 0">Nothing found</div>';
+}
+function showIndex(){idxOpen=true;$('#index').classList.add('on');$('#bIndex').classList.add('on');$('#index').scrollTop=0;renderIndex()}
+function hideIndex(){if(!idxOpen)return;idxOpen=false;ixTok++;$('#index').classList.remove('on');$('#bIndex').classList.remove('on')}
+function openPage(i){hideIndex();lastPg=null;go(i)}
+$('#bIndex').onclick=()=>idxOpen?hideIndex():showIndex();
+$('#ixSort').onclick=()=>{S.ixSort=S.ixSort==='recent'?'page':'recent';save();renderIndex();toast(S.ixSort==='recent'?'Most recently edited first':'In page order',1500)};
+$('#ixSearch').oninput=()=>renderIndex();
+$('#ixNew').onclick=()=>{const i=NB.pages.length;NB.pages.push(newPage());openPage(i)};
+$('#bMore').onclick=()=>openSheet('sMore');
+$('#sMore').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{if(!$$('.sheet.on').some(x=>x.id!=='sMore'))closeSheets()},0)});
 
 /* ---------- sheets ---------- */
 function openSheet(id){closeSheets();$('#'+id).classList.add('on');$('#veil').classList.add('on')}
@@ -564,8 +696,8 @@ function evalFold(force){
   if(override!==null)open=override;
   if(open&&!S.hinted&&!document.body.classList.contains('open')&&evalFold.init){S.hinted=true;save();setTimeout(()=>toast('Pencil writes · swipe to turn pages · swipe down to close',3200),900)}
   evalFold.init=true;
-  document.body.classList.toggle('open',open);
-  try{const c=open?'#1f1915':S.cover;document.querySelector('meta[name=theme-color]').content=c;document.documentElement.style.background=c}catch(_){}
+  const wasOpen=document.body.classList.contains('open');document.body.classList.toggle('open',open);if(open&&!wasOpen)setTimeout(showIndex,60);
+  try{const c=open?'#f8f8f6':S.cover;document.querySelector('meta[name=theme-color]').content=c;document.documentElement.style.background=c}catch(_){}
   $('#chint').textContent=S.fold==='auto'?(S.coverWhen==='unfolded'?'Fold the phone to open':'Unfold the phone to open'):'';
   if(!open)closeSheetsIfCover();
 }
@@ -588,7 +720,7 @@ $('#cgear').onclick=()=>openSettings();$('#bSet').onclick=()=>openSettings();
 
 /* settings */
 function openSettings(){
-  $('#sTitle').value=S.title;$('#sOwner').value=S.owner;$('#sWhen').value=S.coverWhen;$('#sFold').value=S.fold;$('#sPaper').value=S.paper;$('#sFinger').checked=!!S.fingerDraw;$('#sTxt').value=String(S.textSize);
+  $('#sTitle').value=S.title;$('#sOwner').value=S.owner;$('#sWhen').value=S.coverWhen;$('#sFold').value=S.fold;$('#sPaper').value=S.paper;$('#sFinger').checked=!!S.fingerDraw;$('#sTxt').value=String(S.textSize);$('#sHand').value=S.hand===false?'0':'1';
   $('#sRatio').textContent=ratio();$('#sThr').textContent=Math.round(thr())+(S.rF!=null&&S.rU!=null?' (learned)':' (default)');
   const w=$('#covSw');w.innerHTML='';COVERS.forEach(c=>{const b=document.createElement('button');b.className='sw'+(c===S.cover?' on':'');b.style.background=c;b.onclick=()=>{S.cover=c;applyCover();openSettings();save()};w.appendChild(b)});
   navigator.storage&&navigator.storage.persisted&&navigator.storage.persisted().then(p=>{$('#sStore').textContent=(DB.db?'Notes are saved on this device'+(p?' (protected from cleanup).':'.'):'Storage is unavailable here: notes will be lost when you close the app. Use Backup often.')+' Use only the Home Screen icon so everything stays in one place.'}).catch(()=>{});
@@ -599,6 +731,7 @@ $('#sWhen').onchange=e=>{S.coverWhen=e.target.value;evalFold(true);save()};
 $('#sFold').onchange=e=>{S.fold=e.target.value;override=null;evalFold(true);save()};
 $('#sPaper').onchange=e=>{S.paper=e.target.value;drawPaper();save()};
 $('#sFinger').onchange=e=>{S.fingerDraw=e.target.checked;save()};
+$('#sHand').onchange=e=>{S.hand=e.target.value==='1';document.body.classList.toggle('hand',S.hand);save()};
 $('#sTxt').onchange=e=>{S.textSize=+e.target.value;save()};
 async function learn(k){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();await sleep(450);S[k]=ratio();save();$('#sRatio').textContent=ratio();$('#sThr').textContent=Math.round(thr())+(S.rF!=null&&S.rU!=null?' (learned)':' (default)');toast((k==='rF'?'Folded':'Unfolded')+' shape saved: '+S[k])}
 $('#sLearnF').onclick=()=>learn('rF');$('#sLearnU').onclick=()=>learn('rU');
@@ -616,7 +749,7 @@ $('#vRec').onclick=async()=>{
     const stream=await navigator.mediaDevices.getUserMedia({audio:true});
     const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
     const mr=new MediaRecorder(stream,mt?{mimeType:mt}:undefined);const chunks=[];const t0=Date.now();let sr=null,tx='';
-    if(S.live){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){try{sr=new SR();sr.lang=S.lang;sr.continuous=true;sr.interimResults=false;sr.onresult=ev=>{for(let i=ev.resultIndex;i<ev.results.length;i++)if(ev.results[i].isFinal)tx+=ev.results[i][0].transcript.trim()+' '};sr.onerror=()=>{};sr.onend=()=>{if(rec&&rec.sr===sr){try{sr.start()}catch(_){}}};sr.start()}catch(_){sr=null}}}
+    $('#vStat').textContent='';if(S.live){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)$('#vStat').textContent='Live transcript is not available in this iPhone mode. The audio is still being recorded.';if(SR){try{sr=new SR();sr.lang=S.lang;sr.continuous=true;sr.interimResults=true;sr.onresult=ev=>{let it='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)tx+=r[0].transcript.trim()+' ';else it+=r[0].transcript}$('#vStat').textContent=(tx+it).trim().slice(-160)||'Listening…'};sr.onerror=ev=>{const m={'not-allowed':'Live transcript is blocked here by iOS. The audio is still being recorded.','service-not-allowed':'Live transcript is blocked here by iOS. The audio is still being recorded.','language-not-supported':'iOS does not support live transcript for this language. The audio is still being recorded.','audio-capture':'Live transcript could not use the microphone. The audio is still being recorded.'}[ev.error];if(m)$('#vStat').textContent=m};sr.onend=()=>{if(rec&&rec.sr===sr){try{sr.start()}catch(_){}}};sr.start()}catch(_){sr=null}}}
     mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
     const timer=setInterval(()=>{$('#vTime').textContent=fmtT((Date.now()-t0)/1000)},400);
     mr.onstop=async()=>{
@@ -637,7 +770,7 @@ async function renderVoice(){
     const head=document.createElement('div');head.className='note';head.style.margin='0 0 6px';head.textContent=`Voice note ${n+1} · ${fmtT(a.dur)} · ${new Date(a.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`;d.appendChild(head);
     const blob=await DB.get('audio',a.id);
     if(blob){const au=document.createElement('audio');au.controls=true;const u=URL.createObjectURL(blob);urls.push(u);au.src=u;d.appendChild(au)}else{const m=document.createElement('div');m.className='note';m.textContent='Audio missing on this device.';d.appendChild(m)}
-    const ta=document.createElement('textarea');ta.dir='auto';ta.placeholder='Transcript (type or paste; live transcript fills this if enabled)';ta.value=a.tx||'';ta.oninput=()=>{a.tx=ta.value;save()};d.appendChild(ta);
+    const ta=document.createElement('textarea');ta.dir='auto';ta.placeholder='Transcript: tap here, then the keyboard microphone to dictate (Arabic or English)';ta.value=a.tx||'';ta.oninput=()=>{a.tx=ta.value;save()};d.appendChild(ta);
     const row=document.createElement('div');row.className='row';row.style.marginTop='8px';
     const ins=document.createElement('button');ins.className='pill';ins.textContent='Insert text into page';ins.onclick=()=>{if(!a.tx||!a.tx.trim()){toast('Add a transcript first');return}
       const y=cp().blocks.reduce((m,b)=>Math.max(m,b.y+120),90);closeSheets();setTool('text');renderBlocks();addBlock(paneOf(cp()),40,Math.min(y,PH-200),a.tx,false);toast('Inserted')};
@@ -650,13 +783,14 @@ let xFiles=[];
 const hasAr=t=>/[֐-ࣿ]/.test(t);
 function renderPageCanvas(pg,W,ui){
   const k=W/PW,c=document.createElement('canvas');c.width=W;c.height=Math.round(PH*k);const x=c.getContext('2d');if(ui)drawPaperOn(x,k,c.width,c.height);else{x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}
+  for(const im of pg.images||[]){const e=imgCache.get(im.id);if(e)x.drawImage(e,im.x*k,im.y*k,im.w*k,im.h*k)}
   for(const st of pg.strokes)drawStroke(x,st,k,.38);
   for(const b of pg.blocks){
-    x.font=`${b.fs*k}px -apple-system,Helvetica,Arial,sans-serif`;x.fillStyle='#14110f';x.textBaseline='top';const lh=b.fs*1.35*k,maxw=(b.w-24)*k;let y=(b.y+6)*k;
+    x.font=`${b.fs*k}px ${S.hand!==false?'"Bradley Hand","Noteworthy","Marker Felt",cursive':'-apple-system,Helvetica,Arial,sans-serif'}`;x.fillStyle='#14110f';x.textBaseline='top';const lh=b.fs*1.35*k,maxw=(b.w-24)*k;let y=(b.y+6)*k;
     x.fillStyle='rgba(224,164,88,.9)';
     const lines=[];for(const para of b.text.split('\n')){const words=para.split(/\s+/);let ln='';for(const w of words){const t=ln?ln+' '+w:w;if(x.measureText(t).width>maxw&&ln){lines.push(ln);ln=w}else ln=t}lines.push(ln)}
     if(ui){x.fillStyle='rgba(255,236,170,.25)';x.fillRect(b.x*k,b.y*k,b.w*k,lines.length*lh+12*k);x.fillStyle='rgba(224,164,88,.9)'}
-    x.fillRect(b.x*k,b.y*k,6*k,lines.length*lh+12*k);x.fillStyle='#14110f';
+    x.fillRect(b.x*k,b.y*k,6*k,lines.length*lh+12*k);x.fillStyle=S.hand!==false?'#243b63':'#14110f';
     for(const ln of lines){const ar=hasAr(ln);x.direction=ar?'rtl':'ltr';x.textAlign=ar?'right':'left';x.fillText(ln,ar?(b.x+b.w-12)*k:(b.x+18)*k,y);y+=lh}
     x.direction='ltr';x.textAlign='left'}
   return c;
@@ -682,9 +816,10 @@ function buildText(pages,firstNo){
   pages.forEach((pg,i)=>{t+=`## Page ${firstNo+i}\n`;
     const bl=[...pg.blocks].sort((a,b)=>a.y-b.y||a.x-b.x);
     if(bl.length)bl.forEach(b=>{t+=b.text.trim()+'\n\n'});
+    if((pg.images||[]).length)t+=`[${pg.images.length} photo(s) on this page — see page ${firstNo+i} in the PDF/PNG]\n\n`;
     if(pg.strokes.length)t+=`[Handwriting/drawing on this page: ${pg.strokes.length} strokes — see page ${firstNo+i} in the PDF/PNG]\n\n`;
     (pg.audio||[]).forEach((a,n)=>{t+=`[Voice note ${n+1}, ${fmtT(a.dur)}${a.tx?' — transcript]\n'+a.tx.trim():' — no transcript; audio file attached]'}\n\n`});
-    if(!bl.length&&!pg.strokes.length&&!(pg.audio||[]).length)t+='(empty)\n\n'});
+    if(!bl.length&&!pg.strokes.length&&!(pg.audio||[]).length&&!(pg.images||[]).length)t+='(empty)\n\n'});
   return t}
 $('#bExport').onclick=()=>{$('#xFiles').textContent='';$('#xActs').style.display='none';$('#xText').style.display='none';xFiles=[];openSheet('sExport')};
 $('#xBuild').onclick=async()=>{
@@ -692,6 +827,7 @@ $('#xBuild').onclick=async()=>{
   try{
     const all=$('#xScope').value==='all';const pages=all?NB.pages:[cp()];const first=all?1:NB.pages.indexOf(cp())+1;
     const base=(S.title||'notebook').replace(/[^\w؀-ۿ-]+/g,'_').slice(0,30)+'-'+new Date().toISOString().slice(0,10);
+    await ensureImgs(pages);
     if($('#xTxt').checked){const t=buildText(pages,first);xFiles.push({name:base+'.txt',blob:new Blob([t],{type:'text/plain'}),text:t})}
     if($('#xPdf').checked||$('#xPng').checked){const jp=[];
       for(let i=0;i<pages.length;i++){const c=renderPageCanvas(pages[i],PW>PH?1754:1240);
@@ -717,7 +853,7 @@ $('#xCopy').onclick=async()=>{const t=(xFiles.find(f=>f.text)||{}).text||buildTe
 /* ---------- backup ---------- */
 const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 $('#sBackup').onclick=async()=>{
-  try{toast('Preparing backup…');const audio={};for(const p of NB.pages)for(const a of (p.audio||[])){const b=await DB.get('audio',a.id);if(b)audio[a.id]=await b64(b)}
+  try{toast('Preparing backup…');const audio={};for(const p of NB.pages){for(const a of (p.audio||[])){const b=await DB.get('audio',a.id);if(b)audio[a.id]=await b64(b)}for(const a of (p.images||[])){const b=await DB.get('audio',a.id);if(b)audio[a.id]=await b64(b)}}
     const blob=new Blob([JSON.stringify({v:1,S,NB,audio})],{type:'application/json'});
     const f=new File([blob],'notebook-backup-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
@@ -740,9 +876,9 @@ $('#sFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   if(S.cur>=NB.pages.length)S.cur=0;
   if(S.tool==='hand')S.tool='pen';
   if(S.rF!=null&&S.rF<10)S.rF=null;if(S.rU!=null&&S.rU<10)S.rU=null;
-  NB.pages.forEach(p=>{p.audio=p.audio||[];p.blocks=p.blocks||[];p.strokes=p.strokes||[]});
+  NB.pages.forEach(p=>{p.images=p.images||[];p.t=p.t||Date.now();p.m=p.m||p.t;p.audio=p.audio||[];p.blocks=p.blocks||[];p.strokes=p.strokes||[]});
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-  bindCover();applyCover();document.body.dataset.tool=S.tool;$$('.btn[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===S.tool));
+  document.body.classList.toggle('hand',S.hand!==false);bindCover();applyCover();document.body.dataset.tool=S.tool;$$('.btn[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===S.tool));
   layout();go(S.cur);styleUI();
   unfolded=null;evalFold(true);
   addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();$('#bUndo').click()}});
