@@ -304,7 +304,7 @@ input[type=range]{width:100%}
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const PW=1000, PH=1414;
+const PW=1000, PH0=1414;let PH=PH0;
 const COLORS=['#14110f','#1f4fd8','#d62839','#1b8a5a','#f08a24','#7b3fe4','#0aa5b8','#8a5a3c','#ffd84a','#ff7eb6'];
 const COVERS=['#5b2f1f','#1f3a5f','#24402f','#3b1f3f','#2b2b2e','#7a1f2b'];
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
@@ -348,13 +348,13 @@ const hist={};const H=pg=>hist[pg.id]||(hist[pg.id]={u:[],r:[]});
 function setVH(){const v=Math.max(innerHeight,(window.visualViewport&&visualViewport.height)||0,document.documentElement.clientHeight||0);document.documentElement.style.setProperty('--vh',v+'px')}
 function layout(){
   setVH();
-  NV=nView();VW=PW*NV;VH=PH;
+  NV=nView();VW=PW*NV;
   if(NV===2&&NB.pages.length%2)NB.pages.push(newPage());
   if(S.cur>=NB.pages.length)S.cur=NB.pages.length-1;
   const aw=Math.max(scroller.clientWidth,100),ah=Math.max(scroller.clientHeight,100);
-  s=S.focus?aw/PW:Math.min(aw/VW,ah/VH);
+  s=Math.min(aw/VW,ah/PH0);PH=Math.max(PH0,Math.ceil(ah/s));VH=PH;
   pageEl.style.width=VW*s+'px';pageEl.style.height=VH*s+'px';
-  if(S.paper==='lined'&&!S.focus){const L=56*s;scroller.style.backgroundImage=`linear-gradient(#d6d6d2 ${Math.max(1,1.3*s)}px,transparent 0)`;scroller.style.backgroundSize=`100% ${L}px`;scroller.style.backgroundPosition=`0 ${(150*s)%L}px`}else scroller.style.backgroundImage='none';
+  if(false){const L=56*s;scroller.style.backgroundImage=`linear-gradient(#d6d6d2 ${Math.max(1,1.3*s)}px,transparent 0)`;scroller.style.backgroundSize=`100% ${L}px`;scroller.style.backgroundPosition=`0 ${(150*s)%L}px`}else scroller.style.backgroundImage='none';
   const dpr=Math.min(devicePixelRatio||1,3),pxW=Math.round(Math.min(VW*s*dpr,2400));
   K=pxW/VW;
   for(const c of [paper,ink,live]){c.width=pxW;c.height=Math.round(VH*K)}
@@ -795,6 +795,7 @@ function renderPageCanvas(pg,W,ui){
     x.direction='ltr';x.textAlign='left'}
   return c;
 }
+function pageExtent(pg){let m=PH0;for(const st of pg.strokes)for(const q of st.p)m=Math.max(m,q[1]+st.w);for(const b of pg.blocks)m=Math.max(m,b.y+260);for(const im of pg.images||[])m=Math.max(m,im.y+im.h+20);return Math.ceil(m)}
 const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
 async function buildPDF(jpegs){
   const enc=new TextEncoder(),parts=[],offs=[];let off=0;const push=b=>{if(typeof b==='string')b=enc.encode(b);parts.push(b);off+=b.length};
@@ -804,7 +805,7 @@ async function buildPDF(jpegs){
   mark(2);push(`2 0 obj\n<< /Type /Pages /Count ${np} /Kids [${jpegs.map((_,i)=>(5+3*i)+' 0 R').join(' ')}] >>\nendobj\n`);
   for(let i=0;i<np;i++){const j=jpegs[i],im=3+3*i,ct=4+3*i,pg=5+3*i;
     mark(im);push(`${im} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.bytes.length} >>\nstream\n`);push(j.bytes);push('\nendstream\nendobj\n');
-    const MW=PW>PH?842:595,MH=PW>PH?595:842;const cs=`q ${MW} 0 0 ${MH} 0 0 cm /Im0 Do Q`;mark(ct);push(`${ct} 0 obj\n<< /Length ${cs.length} >>\nstream\n${cs}\nendstream\nendobj\n`);
+    const MW=595,MH=Math.round(595*j.h/j.w);const cs=`q ${MW} 0 0 ${MH} 0 0 cm /Im0 Do Q`;mark(ct);push(`${ct} 0 obj\n<< /Length ${cs.length} >>\nstream\n${cs}\nendstream\nendobj\n`);
     mark(pg);push(`${pg} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${MW} ${MH}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>\nendobj\n`)}
   const total=3*np+3,xr=off;push(`xref\n0 ${total}\n0000000000 65535 f \n`);
   for(let n=1;n<total;n++)push(String(offs[n]).padStart(10,'0')+' 00000 n \n');
@@ -830,7 +831,7 @@ $('#xBuild').onclick=async()=>{
     await ensureImgs(pages);
     if($('#xTxt').checked){const t=buildText(pages,first);xFiles.push({name:base+'.txt',blob:new Blob([t],{type:'text/plain'}),text:t})}
     if($('#xPdf').checked||$('#xPng').checked){const jp=[];
-      for(let i=0;i<pages.length;i++){const c=renderPageCanvas(pages[i],PW>PH?1754:1240);
+      for(let i=0;i<pages.length;i++){const keepH=PH;PH=Math.max(PH,pageExtent(pages[i]));const c=renderPageCanvas(pages[i],1240);PH=keepH;
         if($('#xPdf').checked){const b=await toBlob(c,'image/jpeg',.9);jp.push({w:c.width,h:c.height,bytes:new Uint8Array(await b.arrayBuffer())})}
         if($('#xPng').checked)xFiles.push({name:`${base}-page${first+i}.png`,blob:await toBlob(c,'image/png')});await sleep(0)}
       if($('#xPdf').checked)xFiles.push({name:base+'.pdf',blob:await buildPDF(jp)})}
